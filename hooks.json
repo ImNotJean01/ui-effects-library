@@ -1,0 +1,12 @@
+{
+  "ui-effects-auto-sync": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/auto-sync-github.ps1",
+        "timeout": 25
+      }
+    ]
+  }
+}
