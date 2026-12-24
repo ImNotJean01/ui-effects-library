@@ -1,0 +1,11 @@
+{
+  "name": "ui-effects-library",
+  "displayName": "Biblioteca de Efeitos UI",
+  "version": "1.0.0",
+  "description": "Biblioteca pessoal de prompts e efeitos visuais interativos (ondas de partículas, micro-interações, backgrounds) para sugerir e reutilizar ao criar sites e apps.",
+  "suggestedPrompts": [
+    "Quais efeitos eu tenho salvos na minha biblioteca de UI?",
+    "Salva esse efeito visual novo na minha biblioteca de UI",
+    "Aplica o efeito de ondas de partículas do Google neste site"
+  ]
+}

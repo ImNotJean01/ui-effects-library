@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Biblioteca de Efeitos UI — Jean</title>
+<style>
+  :root {
+    --bg: #08090c;
+    --surface: #111319;
+    --surface-2: #161820;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #f3f5f8;
+    --muted: #949ba8;
+    --dim: #666d7a;
+    --accent: #60a5fa;
+    --new-bg: rgba(96, 165, 250, 0.14);
+    --new-border: rgba(96, 165, 250, 0.42);
+    --new-text: #93c5fd;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1200px 600px at 15% -10%, rgba(56, 189, 248, 0.08), transparent 60%),
+                radial-gradient(900px 500px at 85% 0%, rgba(168, 85, 247, 0.07), transparent 60%),
+                var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 36px 24px 72px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1220px; margin: 0 auto; }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    margin-bottom: 28px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--border);
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 6px;
+    max-width: 640px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .filter-pills {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .filter-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 220ms var(--ease);
+  }
+  .filter-btn.active {
+    background: #fff;
+    color: #0b0c10;
+  }
+  .search-input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    outline: none;
+    width: 220px;
+    transition: border-color 200ms;
+  }
+  .search-input:focus { border-color: var(--accent); }
+
+  /* Grid of live cards */
+  .section-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 26px 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(520px, 1fr));
+    gap: 22px;
+  }
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 240ms var(--ease), transform 240ms var(--ease);
+  }
+  .card.is-new {
+    border-color: rgba(96, 165, 250, 0.28);
+    box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.08), 0 18px 40px -20px rgba(0, 0, 0, 0.7);
+  }
+  .stage {
+    position: relative;
+    height: 270px;
+    background: #0d0d0d;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+  .stage-badge {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.62);
+    letter-spacing: 0.02em;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .stage-hint {
+    position: absolute;
+    bottom: 10px;
+    left: 14px;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.45);
+    background: rgba(13, 13, 13, 0.72);
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    pointer-events: none;
+    z-index: 5;
+  }
+  .card-body {
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .meta-left { display: flex; align-items: center; gap: 8px; }
+  .num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: var(--dim);
+  }
+  .pill-new {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--new-bg);
+    border: 1px solid var(--new-border);
+    color: var(--new-text);
+  }
+  .source-tag {
+    font-size: 11px;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .date {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: var(--dim);
+  }
+  .card-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .desc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 2px;
+  }
+  @media (max-width: 560px) { .desc-grid { grid-template-columns: 1fr; } }
+  .desc-box {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .desc-box h4 {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--dim);
+    margin-bottom: 4px;
+  }
+  .desc-box p {
+    font-size: 12.5px;
+    color: #c8ced8;
+    line-height: 1.45;
+  }
+  .slug-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: var(--dim);
+    margin-top: 4px;
+  }
+  .copy-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #d6dce6;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 180ms var(--ease);
+    white-space: nowrap;
+  }
+  .copy-btn:hover {
+    background: rgba(96, 165, 250, 0.18);
+    border-color: rgba(96, 165, 250, 0.45);
+    color: #fff;
+  }
+  .copy-btn.copied {
+    background: rgba(34, 197, 94, 0.18);
+    border-color: rgba(34, 197, 94, 0.45);
+    color: #86efac;
+  }
+
+  /* Archive Grid */
+  .archive-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 12px;
+  }
+  .archive-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color 200ms;
+  }
+  .archive-card:hover { border-color: var(--border-strong); }
+  .archive-card .card-title { font-size: 14px; }
+  .archive-card p { font-size: 12px; color: var(--muted); }
+
+  /* ================= DEMO 1: APPLE SAFE AREA ================= */
+  .d1-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    overflow: hidden;
+  }
+  .d1-ribbons {
+    position: absolute;
+    inset: -20%;
+    background:
+      radial-gradient(60% 24% at 22% 48%, rgba(245, 190, 95, 0.55), transparent 70%),
+      radial-gradient(50% 22% at 56% 42%, rgba(236, 72, 153, 0.6), transparent 68%),
+      radial-gradient(55% 24% at 78% 58%, rgba(45, 212, 191, 0.5), transparent 70%),
+      radial-gradient(45% 26% at 45% 58%, rgba(129, 140, 248, 0.5), transparent 70%);
+    filter: blur(22px);
+    animation: d1Flow 9s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes d1Flow {
+    0% { transform: translate(-4%, -3%) rotate(-3deg) scale(1); }
+    100% { transform: translate(4%, 3%) rotate(3deg) scale(1.06); }
+  }
+  .d1-dock {
+    position: relative;
+    z-index: 2;
+    height: 74px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: rgba(18, 20, 28, 0.5);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 20px 44px rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .d1-matrix {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 118px;
+    height: 118px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(226, 242, 255, 0.96) 0%, rgba(96, 165, 250, 0.62) 42%, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle, #000 1.35px, transparent 1.6px);
+    -webkit-mask-size: 5.5px 5.5px;
+    mask-image: radial-gradient(circle, #000 1.35px, transparent 1.6px);
+    mask-size: 5.5px 5.5px;
+    transition: left 360ms var(--ease), opacity 220ms;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .d1-btn {
+    position: relative;
+    z-index: 2;
+    width: 56px;
+    height: 56px;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.88);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: transform 220ms var(--ease), color 200ms;
+  }
+  .d1-btn:hover { color: #fff; transform: scale(1.08); }
+  .d1-home {
+    position: relative;
+    z-index: 2;
+    width: 94px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+  }
+
+  /* ================= DEMO 2: GOOGLE ADAPTIVE LAYOUT ================= */
+  .d2-wrap {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
+  }
+  .d2-card {
+    position: relative;
+    width: 390px;
+    max-width: 92%;
+    min-width: 245px;
+    background: #1a1b1f;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 20px;
+    padding: 12px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    transition: width 80ms linear;
+  }
+  .d2-card.snapping { transition: width 420ms var(--ease); }
+  .d2-art {
+    position: relative;
+    width: 126px;
+    height: 126px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 52% 48%, #1c1008 0%, #c98643 18%, #211209 32%, #f4d3a6 46%, #40200d 62%, #d89b56 78%, #160c06 96%);
+  }
+  .d2-art-label {
+    position: absolute;
+    top: 8px;
+    left: 9px;
+    font-size: 7px;
+    letter-spacing: 0.24em;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.88);
+  }
+  .d2-cover-play {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: #111;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    transition: opacity 260ms var(--ease), transform 260ms var(--ease);
+  }
+  .d2-card.expanded .d2-cover-play {
+    opacity: 0;
+    transform: scale(0.65);
+    pointer-events: none;
+  }
+  .d2-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .d2-now { font-size: 8px; letter-spacing: 0.14em; color: #8c909c; font-weight: 700; }
+  .d2-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .d2-sub {
+    font-size: 11px;
+    color: #9ba0ac;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: -4px;
+  }
+  .d2-wave {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 22px;
+    overflow: hidden;
+    margin: 2px 0;
+  }
+  .d2-bar {
+    width: 3px;
+    border-radius: 99px;
+    flex-shrink: 0;
+    background: #4e525c;
+  }
+  .d2-bar.played { background: #ef7846; }
+  .d2-transport {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    height: 34px;
+  }
+  .d2-ic { color: #d4d8e0; font-size: 12px; opacity: 0.9; }
+  .d2-main-pause {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #fff;
+    color: #111;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 900;
+    transition: all 280ms var(--ease);
+  }
+  .d2-card:not(.expanded) .d2-main-pause,
+  .d2-card:not(.expanded) .d2-next {
+    width: 0;
+    opacity: 0;
+    overflow: hidden;
+    margin: 0;
+  }
+  .d2-handle {
+    position: absolute;
+    top: 12px;
+    bottom: 12px;
+    right: -6px;
+    width: 12px;
+    cursor: ew-resize;
+    display: grid;
+    place-items: center;
+  }
+  .d2-handle::after {
+    content: "";
+    width: 3px;
+    height: 34px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.28);
+    transition: background 180ms;
+  }
+  .d2-handle:hover::after { background: #fff; }
+  .d2-toggle-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #cfd4de;
+    font-size: 11px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  /* ================= DEMO 3: MICROSOFT 4PX GRID ================= */
+  .d3-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .d3-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: gap 420ms var(--ease);
+  }
+  .d3-tile {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(155deg, color-mix(in srgb, var(--c) 34%, #181a22), rgba(16, 18, 24, 0.92));
+    border: 1px solid color-mix(in srgb, var(--c) 46%, rgba(255, 255, 255, 0.14));
+    box-shadow: 0 10px 24px -6px color-mix(in srgb, var(--c) 55%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    transition: transform 280ms var(--ease), box-shadow 280ms var(--ease);
+  }
+  .d3-tile:hover {
+    transform: scale(1.16) translateY(-3px);
+    box-shadow: 0 16px 34px -4px color-mix(in srgb, var(--c) 80%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+  .d3-guides {
+    display: flex;
+    align-items: center;
+    gap: 54px;
+    transition: gap 420ms var(--ease);
+  }
+  .d3-bracket {
+    width: 8px;
+    height: 7px;
+    border-left: 1px solid #6b7280;
+    border-right: 1px solid #6b7280;
+    position: relative;
+    transition: width 420ms var(--ease);
+  }
+  .d3-bracket::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 3px;
+    height: 1px;
+    background: #6b7280;
+  }
+  .d3-readout {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: #c7ccd6;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 4px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  /* ================= DEMO 4: IBM SPACING SCALE ================= */
+  .d4-wrap {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .d4-canvas { width: 440px; max-width: 94%; height: 170px; display: block; }
+  .d4-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: #a6adb9;
+    letter-spacing: 0.03em;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+
+  /* ================= DEMO 5: ATLASSIAN SPACE TOKENS ================= */
+  .d5-wrap {
+    width: 100%;
+    padding: 16px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .d5-list {
+    width: 310px;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: gap 360ms var(--ease);
+  }
+  .d5-list.sp200 { gap: 15px; }
+  .d5-item {
+    background: #18191f;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 13px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .d5-thumb { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; }
+  .d5-t1 { background: radial-gradient(circle at 40% 40%, #f59e0b, #7c2d12 58%, #1c1008); }
+  .d5-t2 { background: radial-gradient(circle at 45% 45%, #818cf8, #1e3a8a 60%, #0f172a); }
+  .d5-t3 { background: radial-gradient(circle at 45% 45%, #2dd4bf, #115e59 60%, #042f2e); }
+  .d5-meta { flex: 1; min-width: 0; }
+  .d5-name { font-size: 12px; font-weight: 600; color: #f1f5f9; }
+  .d5-artist { font-size: 10px; color: #8c92a0; }
+  .d5-time {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 10.5px;
+    color: #9ba1ae;
+  }
+  .d5-eq {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+  }
+  .d5-eq span {
+    width: 2.5px;
+    background: #818cf8;
+    border-radius: 2px;
+    animation: d5Bounce 0.9s ease-in-out infinite alternate;
+  }
+  .d5-eq span:nth-child(2) { animation-delay: 0.25s; }
+  .d5-eq span:nth-child(3) { animation-delay: 0.5s; }
+  @keyframes d5Bounce { 0% { height: 4px; } 100% { height: 12px; } }
+  .d5-toggle {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #14151a;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding: 3px;
+    width: 196px;
+  }
+  .d5-thumb-pill {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    height: calc(100% - 6px);
+    background: #fff;
+    border-radius: 999px;
+    transition: transform 320ms var(--ease);
+  }
+  .d5-toggle.is-200 .d5-thumb-pill { transform: translateX(100%); }
+  .d5-tbtn {
+    position: relative;
+    z-index: 2;
+    border: none;
+    background: transparent;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 0;
+    cursor: pointer;
+    color: #8b919d;
+    transition: color 240ms;
+  }
+  .d5-toggle:not(.is-200) .d5-tbtn:first-of-type,
+  .d5-toggle.is-200 .d5-tbtn:last-of-type { color: #0b0c10; }
+
+  /* ================= DEMO 6: ANT DESIGN 24 COLUMNS ================= */
+  .d6-wrap {
+    position: relative;
+    width: 88%;
+    max-width: 420px;
+    padding: 18px 0 8px;
+  }
+  .d6-grid-bg {
+    position: absolute;
+    inset: 4px 0 24px;
+    display: grid;
+    grid-template-columns: repeat(24, 1fr);
+    gap: 4px;
+    pointer-events: none;
+  }
+  .d6-grid-bg span {
+    background: rgba(255, 255, 255, 0.045);
+    border-radius: 3px;
+  }
+  .d6-cards {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: 8px;
+    height: 158px;
+  }
+  .d6-card {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    transition: flex-grow 520ms var(--ease);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 11px;
+  }
+  .d6-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.62) 0%, transparent 55%);
+    z-index: 1;
+  }
+  .d6-c1 { background: radial-gradient(circle at 46% 42%, #1d1007 0%, #d98a3c 22%, #241309 40%, #f6d5a8 56%, #45210c 74%, #c4762e 92%); }
+  .d6-c2 { background: radial-gradient(circle at 50% 45%, #0c1438 0%, #60a5fa 22%, #172554 40%, #dbeafe 56%, #1e3a8a 74%, #3b82f6 92%); }
+  .d6-c3 { background: radial-gradient(circle at 48% 44%, #062827 0%, #2dd4bf 22%, #0f3d3b 40%, #ccfbf1 56%, #115e59 74%, #14b8a6 92%); }
+  .d6-name {
+    position: relative;
+    z-index: 2;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .d6-play {
+    position: relative;
+    z-index: 2;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: #111;
+    display: grid;
+    place-items: center;
+    font-size: 9px;
+    flex-shrink: 0;
+  }
+  .d6-cols-row {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .d6-col-lbl {
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: #9ba1ae;
+    transition: flex-grow 520ms var(--ease);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Biblioteca Pessoal de UI &amp; Design Systems</div>
+      <h1>Catálogo Visual de Efeitos — Jean</h1>
+      <p class="subtitle">Blueprints curados de micro-interações, layouts adaptativos, grids e escalas espaciais. Os 6 padrões mais recentes têm mini-demos interativas ao vivo.</p>
+    </div>
+    <div class="controls">
+      <div class="filter-pills">
+        <button class="filter-btn active" data-filter="all">Todos (<span id="count-all">0</span>)</button>
+        <button class="filter-btn" data-filter="new">✨ Novos (<span id="count-new">0</span>)</button>
+        <button class="filter-btn" data-filter="archive">Acervo (<span id="count-arch">0</span>)</button>
+      </div>
+      <input class="search-input" id="search" type="search" placeholder="Filtrar por nome, tag, sistema..." />
+    </div>
+  </header>
+
+  <div id="live-section">
+    <div class="section-label">✨ Recém-adicionados — Vitrine Interativa (6 Design Systems)</div>
+    <div class="grid" id="live-grid"></div>
+  </div>
+
+  <div id="archive-section">
+    <div class="section-label">Acervo Salvo em <code>effects/</code></div>
+    <div class="archive-grid" id="archive-grid"></div>
+  </div>
+</div>
+
+<script>
+const EFFECTS = [
+  // ===== LEVA NOVA (22/12/2026) — 6 DESIGN SYSTEMS DO VÍDEO =====
+  {
+    num: "28",
+    isNew: true,
+    addedAt: "22/12/2026",
+    source: "Apple / Safe area",
+    title: "Apple Safe Area Glass Dock & Radial Dot-Matrix Spotlight",
+    slug: "apple-safe-area-glass-dock-radial-matrix",
+    hint: "Passe o mouse nos ícones da pílula",
+    whatItIs: "Dock horizontal em vidro fosco suspenso acima do Home Indicator iOS, com fitas luminosas ao fundo e um holofote radial em matriz pontilhada que desliza atrás do ícone focado.",
+    howItWorks: "Usa backdrop-filter: blur(22px) saturate(180%), safe-area-inset-bottom para respiro real e um layer interno com radial-gradient recortado via mask-image pontilhada que acompanha o hover.",
+    demoId: "demo-apple"
+  },
+  {
+    num: "29",
+    isNew: true,
+    addedAt: "22/12/2026",
+    source: "Google / Adaptive layout",
+    title: "Google Adaptive Layout Container-Query Player",
+    slug: "google-adaptive-container-query-player",
+    hint: "Arraste a borda direita do card ou clique em Alternar",
+    whatItIs: "Card de player musical único que muda de anatomia conforme a largura: compacto corta o texto e põe o Play na capa; expandido revela título completo, mais barras na waveform e controles |< || >|.",
+    howItWorks: "Arquitetura orientada a @container (inline-size) com min-width: 0 para ellipsis limpo e transição sincronizada entre o FAB da capa e a barra de transporte completa.",
+    demoId: "demo-google"
+  },
+  {
+    num: "30",
+    isNew: true,
+    addedAt: "22/12/2026",
+    source: "Microsoft / 4 px grid",
+    title: "Microsoft 4px Spatial Grid & Translucent Glow Tiles",
+    slug: "microsoft-4px-grid-glow-tiles",
+    hint: "Passe o mouse nos tiles e clique no botão 8 px / 16 px",
+    whatItIs: "Fileira de 5 tiles squircle luminosos com halo cromático individual e amplificação no hover, acompanhados por cotas técnicas |---| que alternam entre múltiplos exatos de 4 px.",
+    howItWorks: "Todos os raios, tamanhos e gaps são múltiplos de 4 px (8 px ↔ 16 px), combinando color-mix() no gradiente translúcido com transição sincronizada nas réguas de medição.",
+    demoId: "demo-microsoft"
+  },
+  {
+    num: "31",
+    isNew: true,
+    addedAt: "22/12/2026",
+    source: "IBM / Spacing scale",
+    title: "IBM Carbon Spacing Scale LED Equalizer",
+    slug: "ibm-carbon-spacing-scale-equalizer",
+    hint: "Clique no equalizador para alternar $spacing-05 ↔ $spacing-06",
+    whatItIs: "Equalizador simétrico de 21 colunas LED (azul cobalto nas pontas → azul-gelo incandescente no centro) cujo passo horizontal respira entre tokens oficiais da escala IBM Carbon.",
+    howItWorks: "Canvas 2D mantém largura fixa dos segmentos LED enquanto interpola suavemente o espaçamento entre colunas de 16 px ($spacing-05) para 24 px ($spacing-06).",
+    demoId: "demo-ibm"
+  },
+  {
+    num: "32",
+    isNew: true,
+    addedAt: "22/12/2026",
+    source: "Atlassian / Space tokens",
+    title: "Atlassian Space Tokens Density Stack & Pill Toggle",
+    slug: "atlassian-space-tokens-density-stack",
+    hint: "Clique em space.100 ou space.200 abaixo da lista",
+    whatItIs: "Pilha de 3 cards de faixa com indicador ativo animado controlada por um segmented toggle pílula cujo indicador branco desliza e alterna a densidade vertical da lista.",
+    howItWorks: "Um único CSS Custom Property (--ds-space) controla o gap do container flex (8 px vs 16 px) com transição suave, sincronizado ao translateX do thumb no toggle.",
+    demoId: "demo-atlassian"
+  },
+  {
+    num: "33",
+    isNew: true,
+    addedAt: "22/12/2026",
+    source: "Ant Design / 24 columns",
+    title: "Ant Design 24-Column Fluid Bento Cards",
+    slug: "ant-design-24-column-fluid-cards",
+    hint: "Clique em Ember, Tidal ou Jade para trocar os spans",
+    whatItIs: "Três cards verticais de arte líquida sobre uma grade visível de 24 colunas, trocando fluidamente proporções assimétricas (11 / 7 / 6 col) sempre somando 24.",
+    howItWorks: "Backdrop absoluto repeat(24, 1fr) + container flex onde cada card anima flex-grow conforme seu span (11, 7 ou 6), garantindo assimetria editorial sem quebrar o alinhamento.",
+    demoId: "demo-antd"
+  },
+
+  // ===== ACERVO ANTERIOR (27 EFEITOS) =====
+  { num: "01", isNew: false, addedAt: "13/12/2026", source: "Antigravity", title: "Antigravity Particle Wave (WebGL2 SDF)", slug: "antigravity-particle-wave", whatItIs: "Anel magnético de partículas em WebGL2 SDF." },
+  { num: "02", isNew: false, addedAt: "19/12/2026", source: "Autoral", title: "Crafted by Jean — Selo Hornet + Fio de Seda", slug: "crafted-by-jean-hornet-badge", whatItIs: "Pílula de assinatura autoral com fio carmesim desenhado via stroke-dashoffset." },
+  { num: "03", isNew: false, addedAt: "19/12/2026", source: "Antigravity", title: "Gradient Caret Typewriter", slug: "antigravity-gradient-caret-typewriter", whatItIs: "Digitação multi-linha com cursor espectral sem layout thrashing." },
+  { num: "04", isNew: false, addedAt: "19/12/2026", source: "Antigravity", title: "Particle-to-Icon Morphing Cards", slug: "antigravity-particle-icon-morph", whatItIs: "Morfismo de partículas em ícones no hover." },
+  { num: "05", isNew: false, addedAt: "19/12/2026", source: "Antigravity", title: "Sine-Wave Floating Marquee & Scroll Scale", slug: "antigravity-sine-wave-floating-marquee", whatItIs: "Faixa de medalhões em gravidade zero com senoide." },
+  { num: "06", isNew: false, addedAt: "19/12/2026", source: "DeepMind", title: "Editorial Media Cards + Recorte :has()", slug: "deepmind-editorial-media-cards", whatItIs: "Color-grade no hover, recorte poligonal :has() e escala obsidian." },
+  { num: "07", isNew: false, addedAt: "19/12/2026", source: "DeepMind", title: "CSS Houdini Conic Border Trace", slug: "deepmind-houdini-conic-border-trace", whatItIs: "Traçado luminoso de borda 360° + tabs deslizantes." },
+  { num: "08", isNew: false, addedAt: "19/12/2026", source: "DeepMind", title: "Progressive Stepped Header Blur", slug: "deepmind-progressive-stepped-blur-header", whatItIs: "Navbar com desfoque progressivo sem linha dura." },
+  { num: "09", isNew: false, addedAt: "19/12/2026", source: "Google Design", title: "Asymmetric Dual-Axis Exclusion Cursor", slug: "google-design-asymmetric-exclusion-cursor", whatItIs: "Lente de cursor com eixos X/Y dessincronizados e mix-blend exclusion." },
+  { num: "10", isNew: false, addedAt: "19/12/2026", source: "Google Design", title: "Editorial Grid & Square-to-Circle Morph", slug: "google-design-editorial-shape-morph-cards", whatItIs: "Grid suíço 1/24vw + miniatura quadrado→círculo em 165ms." },
+  { num: "11", isNew: false, addedAt: "19/12/2026", source: "Google Design", title: "Scroll Theme Morphing & Exclusion Nav", slug: "google-design-scroll-theme-morph-exclusion-nav", whatItIs: "Troca global de paleta no scroll + menu ponto óptico." },
+  { num: "12", isNew: false, addedAt: "19/12/2026", source: "Google Experiments", title: "Acid-Lime Pill & Vertical Timeline Scrubber", slug: "google-experiments-acid-pill-vertical-scrubber", whatItIs: "Cápsula gigante #daef68 + scrubber vertical de anos." },
+  { num: "13", isNew: false, addedAt: "19/12/2026", source: "Google Experiments", title: "Brutalist Voice-Swap Cards", slug: "google-experiments-brutalist-voice-swap-cards", whatItIs: "Troca vertical de voz tipográfica Sans → Mono + azul cobalto." },
+  { num: "14", isNew: false, addedAt: "19/12/2026", source: "Google I/O", title: "OLED-Pure Bento System & Halo", slug: "google-io-oled-alpha-ramp-bento-and-halo", whatItIs: "Rampa alpha 130%, borda ::after sobre mídia e halo cinza." },
+  { num: "15", isNew: false, addedAt: "19/12/2026", source: "Google I/O", title: "Spectral Iridescent Conic Ring & Pill Wash", slug: "google-io-spectral-houdini-ring-and-pill-wash", whatItIs: "Anel espectral giratório Houdini + pílula iridescente." },
+  { num: "16", isNew: false, addedAt: "19/12/2026", source: "Google Labs", title: "Liquid SVG Pill + Fibonacci Slot-Flip", slug: "google-labs-liquid-svg-pill-fibonacci-flip", whatItIs: "Botão pílula com tensão superficial e flip áureo." },
+  { num: "17", isNew: false, addedAt: "19/12/2026", source: "Google Labs", title: "Falling Physics Stickers Pre-Footer", slug: "google-labs-physics-stickers-prefooter", whatItIs: "Adesivos geométricos com física 2D e colisão no rodapé." },
+  { num: "18", isNew: false, addedAt: "19/12/2026", source: "Google Labs", title: "Polar Wheel Arc Carousel & Category Morph", slug: "google-labs-polar-wheel-arc-carousel", whatItIs: "Carrossel em arco gigante + re-theming editorial." },
+  { num: "19", isNew: false, addedAt: "19/12/2026", source: "Google Labs", title: "Project Genie 3D Refractive Orb Carousel", slug: "google-labs-refractive-3d-orb-carousel", whatItIs: "Esferas de cristal 3D com projeção DOM." },
+  { num: "20", isNew: false, addedAt: "19/12/2026", source: "Jules", title: "Autonomous Self-Healing ASCII Logo & Bot", slug: "jules-ascii-self-healing-logo-bot", whatItIs: "Logo ASCII viva com robô @ reparador." },
+  { num: "21", isNew: false, addedAt: "19/12/2026", source: "Jules", title: "Sinusoidal Pixel-Glyph Ocean & Trail-Eating Fish", slug: "jules-pixel-glyph-ocean-eating-fish", whatItIs: "Oceano de glifos 3×3 com peixes que esculpem trilhas." },
+  { num: "22", isNew: false, addedAt: "19/12/2026", source: "Jules", title: "8-Bit Editorial Cards & Zero-JS :has() Eye Tracking", slug: "jules-retro-pixel-cards-and-css-eye-tracking", whatItIs: "Cantos pixelados clip-path + sombra halftone + olhar CSS." },
+  { num: "23", isNew: false, addedAt: "19/12/2026", source: "Material 3", title: "Expressive Tactile Squish Morph & Variable GRAD", slug: "m3-expressive-squish-morph-and-grad-axis", whatItIs: "Morfismo tátil de cantos + peso óptico sem reflow." },
+  { num: "24", isNew: false, addedAt: "19/12/2026", source: "Material 3", title: "Navigation Rail Pill Bloom & Drum Toggle", slug: "m3-nav-rail-pill-bloom-and-drum-toggle", whatItIs: "Cápsula expansiva + switch tambor mecânico + onda SVG infinita." },
+  { num: "25", isNew: false, addedAt: "20/12/2026", source: "Arts & Culture", title: "Fanning Hero Deck & Color Scrubber", slug: "arts-culture-fanning-hero-deck-and-color-scrubber", whatItIs: "Baralho que abre lateralmente + filtro cromático deslizante." },
+  { num: "26", isNew: false, addedAt: "20/12/2026", source: "Arts & Culture", title: "Guided Deep-Zoom Scrollytelling & Arch Mask", slug: "arts-culture-scrollytelling-object-view-box-arch-mask", whatItIs: "Pan-and-zoom com object-view-box + máscara em arco cqw." },
+  { num: "27", isNew: false, addedAt: "20/12/2026", source: "Autoral / Duxzin", title: "Living Optical Fiber Beam (120fps)", slug: "living-optical-fiber-beam", whatItIs: "32 fibras ópticas curvas translúcidas com onda viscosa super-amortecida." }
+];
+
+const liveGrid = document.getElementById("live-grid");
+const archiveGrid = document.getElementById("archive-grid");
+
+function renderLists(filter = "all", query = "") {
+  const q = query.trim().toLowerCase();
+  const matches = (e) => !q || (e.title + " " + e.source + " " + e.slug + " " + (e.whatItIs || "")).toLowerCase().includes(q);
+  const newItems = EFFECTS.filter(e => e.isNew && matches(e));
+  const archItems = EFFECTS.filter(e => !e.isNew && matches(e));
+
+  document.getElementById("count-all").textContent = EFFECTS.length;
+  document.getElementById("count-new").textContent = EFFECTS.filter(e => e.isNew).length;
+  document.getElementById("count-arch").textContent = EFFECTS.filter(e => !e.isNew).length;
+
+  document.getElementById("live-section").style.display = (filter === "archive" || newItems.length === 0) ? "none" : "block";
+  document.getElementById("archive-section").style.display = (filter === "new" || archItems.length === 0) ? "none" : "block";
+
+  liveGrid.innerHTML = newItems.map(e => `
+    <article class="card is-new">
+      <div class="stage" id="${e.demoId}">
+        <span class="stage-badge">${e.source}</span>
+        <span class="stage-hint">${e.hint}</span>
+      </div>
+      <div class="card-body">
+        <div class="meta-row">
+          <div class="meta-left">
+            <span class="num">#${e.num}</span>
+            <span class="pill-new">✨ NOVO</span>
+            <span class="source-tag">${e.source}</span>
+          </div>
+          <span class="date">${e.addedAt}</span>
+        </div>
+        <h3 class="card-title">${e.title}</h3>
+        <div class="desc-grid">
+          <div class="desc-box"><h4>Como é</h4><p>${e.whatItIs}</p></div>
+          <div class="desc-box"><h4>Como funciona</h4><p>${e.howItWorks}</p></div>
+        </div>
+        <div class="slug-row">
+          <span>effects/${e.slug}.md</span>
+          <button class="copy-btn" data-slug="${e.slug}">📋 Copiar Prompt</button>
+        </div>
+      </div>
+    </article>
+  `).join("");
+
+  archiveGrid.innerHTML = archItems.map(e => `
+    <article class="archive-card">
+      <div class="meta-row">
+        <div class="meta-left">
+          <span class="num">#${e.num}</span>
+          <span class="source-tag">${e.source}</span>
+        </div>
+        <span class="date">${e.addedAt}</span>
+      </div>
+      <h3 class="card-title">${e.title}</h3>
+      <p>${e.whatItIs}</p>
+      <div class="slug-row">
+        <span>effects/${e.slug}.md</span>
+        <button class="copy-btn" data-slug="${e.slug}">📋 Copiar Prompt</button>
+      </div>
+    </article>
+  `).join("");
+
+  document.querySelectorAll(".copy-btn").forEach(btn => {
+    btn.addEventListener("click", () => copyPrompt(btn, btn.dataset.slug));
+  });
+
+  if (filter !== "archive" && newItems.length > 0) initAllDemos();
+}
+
+let activeRafs = [];
+function clearRafs() { activeRafs.forEach(id => cancelAnimationFrame(id)); activeRafs = []; }
+
+async function copyPrompt(btn, slug) {
+  const original = btn.textContent;
+  try {
+    const res = await fetch(`./effects/${slug}.md`);
+    if (!res.ok) throw new Error("fetch failed");
+    const md = await res.text();
+    const match = md.match(/##\s*Prompt pronto[\s\S]*?```[^\n]*\n([\s\S]*?)```/i);
+    const textToCopy = match ? match[1].trim() : md.trim();
+    await navigator.clipboard.writeText(textToCopy);
+    btn.classList.add("copied");
+    btn.textContent = "✓ Copiado!";
+    setTimeout(() => { btn.classList.remove("copied"); btn.textContent = original; }, 1800);
+  } catch (err) {
+    btn.textContent = "Abra via link web";
+    setTimeout(() => { btn.textContent = original; }, 2000);
+  }
+}
+
+function initAllDemos() {
+  clearRafs();
+
+  // 1. Apple Safe Area
+  const s1 = document.getElementById("demo-apple");
+  if (s1) {
+    s1.insertAdjacentHTML("beforeend", `
+      <div class="d1-wrap">
+        <div class="d1-ribbons"></div>
+        <div class="d1-dock" id="d1-dock">
+          <div class="d1-matrix" id="d1-matrix"></div>
+          <button class="d1-btn" aria-label="Wave"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button>
+          <button class="d1-btn" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+          <button class="d1-btn" aria-label="Grid"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg></button>
+          <button class="d1-btn" aria-label="Sliders"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="#0d0d0d"/><circle cx="15" cy="12" r="2" fill="#0d0d0d"/><circle cx="10" cy="17" r="2" fill="#0d0d0d"/></svg></button>
+        </div>
+        <div class="d1-home"></div>
+      </div>
+    `);
+    const dock = s1.querySelector("#d1-dock");
+    const matrix = s1.querySelector("#d1-matrix");
+    const btns = [...s1.querySelectorAll(".d1-btn")];
+    const moveTo = (btn) => {
+      const rDock = dock.getBoundingClientRect();
+      const rBtn = btn.getBoundingClientRect();
+      matrix.style.left = (rBtn.left - rDock.left + rBtn.width / 2) + "px";
+    };
+    requestAnimationFrame(() => moveTo(btns[2]));
+    btns.forEach(b => b.addEventListener("mouseenter", () => moveTo(b)));
+  }
+
+  // 2. Google Adaptive Layout
+  const s2 = document.getElementById("demo-google");
+  if (s2) {
+    const heights = [10,16,8,20,14,18,9,22,12,15,19,10,14,20,11,17,8,14,19,12,9,16,13,10,18,12];
+    const barsHtml = heights.map((h, i) => `<span class="d2-bar ${i < 11 ? "played" : ""}" style="height:${h}px"></span>`).join("");
+    s2.insertAdjacentHTML("beforeend", `
+      <div class="d2-wrap">
+        <div class="d2-card expanded snapping" id="d2-card">
+          <div class="d2-art">
+            <span class="d2-art-label">LUMEN</span>
+            <div class="d2-cover-play">▶</div>
+          </div>
+          <div class="d2-info">
+            <div class="d2-now">NOW PLAYING</div>
+            <div class="d2-title">Afterglow</div>
+            <div class="d2-sub">Kora / Daylight EP</div>
+            <div class="d2-wave">${barsHtml}</div>
+            <div class="d2-transport">
+              <span class="d2-ic">⏮</span>
+              <span class="d2-main-pause">❚❚</span>
+              <span class="d2-ic d2-next">⏭</span>
+            </div>
+          </div>
+          <div class="d2-handle" id="d2-handle" title="Arraste para redimensionar"></div>
+        </div>
+        <button class="d2-toggle-btn" id="d2-toggle">Alternar Compacto ↔ Expandido</button>
+      </div>
+    `);
+    const card = s2.querySelector("#d2-card");
+    const handle = s2.querySelector("#d2-handle");
+    const toggle = s2.querySelector("#d2-toggle");
+    const syncState = (w) => {
+      card.style.width = w + "px";
+      card.classList.toggle("expanded", w >= 325);
+    };
+    let dragging = false, startX = 0, startW = 390;
+    handle.addEventListener("pointerdown", (ev) => {
+      dragging = true;
+      startX = ev.clientX;
+      startW = card.getBoundingClientRect().width;
+      card.classList.remove("snapping");
+      handle.setPointerCapture(ev.pointerId);
+    });
+    handle.addEventListener("pointermove", (ev) => {
+      if (!dragging) return;
+      const w = Math.max(245, Math.min(430, startW + (ev.clientX - startX) * 1.4));
+      syncState(w);
+    });
+    handle.addEventListener("pointerup", () => { dragging = false; card.classList.add("snapping"); });
+    toggle.addEventListener("click", () => {
+      card.classList.add("snapping");
+      const isExp = card.classList.contains("expanded");
+      syncState(isExp ? 260 : 395);
+    });
+  }
+
+  // 3. Microsoft 4px Grid
+  const s3 = document.getElementById("demo-microsoft");
+  if (s3) {
+    s3.insertAdjacentHTML("beforeend", `
+      <div class="d3-wrap">
+        <div class="d3-row" id="d3-row">
+          <div class="d3-tile" style="--c:#38bdf8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+          <div class="d3-tile" style="--c:#818cf8"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></div>
+          <div class="d3-tile" style="--c:#f43f5e"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></div>
+          <div class="d3-tile" style="--c:#f59e0b"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div>
+          <div class="d3-tile" style="--c:#14b8a6"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="#0d0d0d"/><circle cx="15" cy="12" r="2" fill="#0d0d0d"/><circle cx="10" cy="17" r="2" fill="#0d0d0d"/></svg></div>
+        </div>
+        <div class="d3-guides" id="d3-guides">
+          <div class="d3-bracket"></div><div class="d3-bracket"></div><div class="d3-bracket"></div><div class="d3-bracket"></div>
+        </div>
+        <button class="d3-readout" id="d3-btn">8 px  (clique → 16 px)</button>
+      </div>
+    `);
+    const row = s3.querySelector("#d3-row");
+    const brackets = [...s3.querySelectorAll(".d3-bracket")];
+    const btn = s3.querySelector("#d3-btn");
+    let wide = false;
+    btn.addEventListener("click", () => {
+      wide = !wide;
+      const g = wide ? 16 : 8;
+      row.style.gap = g + "px";
+      brackets.forEach(b => b.style.width = g + "px");
+      btn.textContent = wide ? "16 px  (clique → 8 px)" : "8 px  (clique → 16 px)";
+    });
+  }
+
+  // 4. IBM Carbon Spacing Scale LED Equalizer
+  const s4 = document.getElementById("demo-ibm");
+  if (s4) {
+    s4.insertAdjacentHTML("beforeend", `
+      <div class="d4-wrap" id="d4-wrap">
+        <canvas class="d4-canvas" width="440" height="170"></canvas>
+        <div class="d4-label" id="d4-label">$spacing-05  /  16 px</div>
+      </div>
+    `);
+    const wrap = s4.querySelector("#d4-wrap");
+    const canvas = s4.querySelector("canvas");
+    const label = s4.querySelector("#d4-label");
+    const ctx = canvas.getContext("2d");
+    let targetPitch = 14, pitch = 14, isWide = false;
+    wrap.addEventListener("click", () => {
+      isWide = !isWide;
+      targetPitch = isWide ? 19 : 14;
+      label.textContent = isWide ? "$spacing-06  /  24 px" : "$spacing-05  /  16 px";
+    });
+    const cols = 21;
+    function drawIbm(t) {
+      pitch += (targetPitch - pitch) * 0.08;
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      const gradBg = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, 175);
+      gradBg.addColorStop(0, "rgba(59, 130, 246, 0.22)");
+      gradBg.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = gradBg;
+      ctx.fillRect(0, 0, w, h);
+
+      const segW = 8, segH = 3.2, segGap = 2.6;
+      const totalW = (cols - 1) * pitch;
+      const startX = (w - totalW) / 2;
+      const cy = h / 2;
+
+      for (let c = 0; c < cols; c++) {
+        const norm = (c - (cols - 1) / 2) / ((cols - 1) / 2);
+        const env = 0.35 + 0.65 * Math.cos(norm * Math.PI * 0.62);
+        const wave = 0.55 + 0.45 * Math.sin(t * 0.0022 + c * 0.55) * Math.cos(t * 0.0011 - c * 0.25);
+        const segs = Math.max(3, Math.round((3 + 9 * env * wave)));
+        const x = startX + c * pitch - segW / 2;
+        for (let s = 0; s < segs; s++) {
+          const frac = s / Math.max(1, segs - 1);
+          const l = Math.round(90 - frac * 48);
+          const sat = Math.round(92 - frac * 6);
+          ctx.fillStyle = `hsl(216, ${sat}%, ${l}%)`;
+          const dy = s * (segH + segGap);
+          ctx.beginPath();
+          ctx.roundRect(x, cy - dy - segH / 2, segW, segH, 1.5);
+          ctx.roundRect(x, cy + dy - segH / 2, segW, segH, 1.5);
+          ctx.fill();
+        }
+      }
+      activeRafs.push(requestAnimationFrame(drawIbm));
+    }
+    activeRafs.push(requestAnimationFrame(drawIbm));
+  }
+
+  // 5. Atlassian Space Tokens
+  const s5 = document.getElementById("demo-atlassian");
+  if (s5) {
+    s5.insertAdjacentHTML("beforeend", `
+      <div class="d5-wrap">
+        <div class="d5-list" id="d5-list">
+          <div class="d5-item"><div class="d5-thumb d5-t1"></div><div class="d5-meta"><div class="d5-name">Parallel Lines</div><div class="d5-artist">Nova Club</div></div><span class="d5-time">3:42</span><span style="font-size:10px;opacity:.85">▶</span></div>
+          <div class="d5-item"><div class="d5-thumb d5-t2"></div><div class="d5-meta"><div class="d5-name">Ultraviolet</div><div class="d5-artist">Studio North</div></div><span class="d5-time">4:16</span><div class="d5-eq"><span></span><span></span><span></span></div></div>
+          <div class="d5-item"><div class="d5-thumb d5-t3"></div><div class="d5-meta"><div class="d5-name">Soft Focus</div><div class="d5-artist">Arlo Lane</div></div><span class="d5-time">2:57</span><span style="font-size:10px;opacity:.85">▶</span></div>
+        </div>
+        <div class="d5-toggle" id="d5-toggle">
+          <div class="d5-thumb-pill"></div>
+          <button class="d5-tbtn" data-sp="100">space.100</button>
+          <button class="d5-tbtn" data-sp="200">space.200</button>
+        </div>
+      </div>
+    `);
+    const list = s5.querySelector("#d5-list");
+    const tog = s5.querySelector("#d5-toggle");
+    tog.querySelectorAll(".d5-tbtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const is200 = btn.dataset.sp === "200";
+        tog.classList.toggle("is-200", is200);
+        list.classList.toggle("sp200", is200);
+      });
+    });
+  }
+
+  // 6. Ant Design 24 Columns
+  const s6 = document.getElementById("demo-antd");
+  if (s6) {
+    const bgCols = Array.from({ length: 24 }, () => "<span></span>").join("");
+    s6.insertAdjacentHTML("beforeend", `
+      <div class="d6-wrap">
+        <div class="d6-grid-bg">${bgCols}</div>
+        <div class="d6-cards" id="d6-cards">
+          <div class="d6-card d6-c1" data-idx="0" style="flex:11 1 0%"><span class="d6-name">Ember</span><span class="d6-play">▶</span></div>
+          <div class="d6-card d6-c2" data-idx="1" style="flex:7 1 0%"><span class="d6-name">Tidal</span><span class="d6-play">▶</span></div>
+          <div class="d6-card d6-c3" data-idx="2" style="flex:6 1 0%"><span class="d6-name">Jade</span><span class="d6-play">▶</span></div>
+        </div>
+        <div class="d6-cols-row" id="d6-lbls">
+          <div class="d6-col-lbl" style="flex:11 1 0%">11 col</div>
+          <div class="d6-col-lbl" style="flex:7 1 0%">7 col</div>
+          <div class="d6-col-lbl" style="flex:6 1 0%">6 col</div>
+        </div>
+      </div>
+    `);
+    const presets = [[11, 7, 6], [7, 11, 6], [6, 7, 11]];
+    const cards = [...s6.querySelectorAll(".d6-card")];
+    const lbls = [...s6.querySelectorAll(".d6-col-lbl")];
+    cards.forEach((c, idx) => {
+      c.addEventListener("click", () => {
+        const sp = presets[idx];
+        cards.forEach((el, i) => {
+          el.style.flexGrow = sp[i];
+          lbls[i].style.flexGrow = sp[i];
+          lbls[i].textContent = sp[i] + " col";
+        });
+      });
+    });
+  }
+}
+
+// Filters
+let currentFilter = "all";
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.dataset.filter;
+    renderLists(currentFilter, document.getElementById("search").value);
+  });
+});
+document.getElementById("search").addEventListener("input", (e) => {
+  renderLists(currentFilter, e.target.value);
+});
+
+renderLists();
+</script>
+</body>
+</html>
