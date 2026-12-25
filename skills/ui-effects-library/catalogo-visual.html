@@ -805,6 +805,89 @@
     color: #9ba1ae;
     transition: flex-grow 520ms var(--ease);
   }
+  /* ================= DEMO 7: BIOMETRIC HEARTBEAT HOLD-TO-UNSEAL ================= */
+  .d7-card {
+    position: relative;
+    width: 286px;
+    height: 162px;
+    background: #13131a;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    transition: transform 240ms var(--ease), border-color 300ms;
+  }
+  .d7-card.holding { transform: scale(0.975); border-color: rgba(255, 42, 51, 0.55); }
+  .d7-card.unsealed { border-color: rgba(230, 194, 139, 0.55); }
+  .d7-reveal {
+    position: absolute;
+    inset: 0;
+    padding: 16px 18px;
+    background: linear-gradient(155deg, #2a1219 0%, #15141d 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    clip-path: circle(0% at var(--ux, 50%) var(--uy, 50%));
+    transition: clip-path 780ms cubic-bezier(0.19, 1, 0.22, 1);
+  }
+  .d7-card.unsealed .d7-reveal {
+    clip-path: circle(155% at var(--ux, 50%) var(--uy, 50%));
+  }
+  .d7-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: radial-gradient(circle at 50% 40%, #24131a 0%, #121218 78%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: opacity 450ms ease, transform 550ms var(--ease);
+  }
+  .d7-card.unsealed .d7-veil {
+    opacity: 0;
+    transform: scale(1.08);
+    pointer-events: none;
+  }
+  .d7-ring-box {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+  }
+  .d7-pulse {
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 42, 51, 0.5);
+    opacity: 0;
+  }
+  .d7-card.holding .d7-pulse {
+    animation: d7Beat 0.7s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+  .d7-card.holding .d7-pulse.p2 {
+    animation-delay: 0.22s;
+  }
+  @keyframes d7Beat {
+    0% { transform: scale(0.85); opacity: 0.85; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+  .d7-lbl { font-size: 11px; color: #b6afa8; text-align: center; padding: 0 12px; }
+  .d7-reset {
+    align-self: flex-start;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #f6f1ea;
+    font-size: 10.5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -826,7 +909,7 @@
   </header>
 
   <div id="live-section">
-    <div class="section-label">✨ Recém-adicionados — Vitrine Interativa (6 Design Systems)</div>
+    <div class="section-label">✨ Recém-adicionado — Vitrine Interativa Ao Vivo</div>
     <div class="grid" id="live-grid"></div>
   </div>
 
@@ -838,10 +921,24 @@
 
 <script>
 const EFFECTS = [
-  // ===== LEVA NOVA (22/12/2026) — 6 DESIGN SYSTEMS DO VÍDEO =====
+  // ===== NOVO (24/12/2026) — VALE SECRETO / HOLD-TO-UNSEAL =====
+  {
+    num: "34",
+    isNew: true,
+    addedAt: "24/12/2026",
+    source: "Autoral / 24.12",
+    title: "Biometric Heartbeat Hold-to-Unseal Card",
+    slug: "biometric-heartbeat-hold-to-unseal",
+    hint: "Pressione e segure o card por 1.2s para romper o lacre",
+    whatItIs: "Card confidencial selado que exige pressionar e segurar o dedo ou mouse: pulsa ondas de batimento cardíaco, preenche um anel carmesim-champanhe e revela o segredo abrindo uma íris radial do ponto exato do toque.",
+    howItWorks: "PointerEvents unificados medem (--ux, --uy) no pointerdown, interpolam stroke-dashoffset via rAF (com micro-shake se soltar cedo) e expandem clip-path: circle(0% -> 155% at var(--ux) var(--uy)).",
+    demoId: "demo-unseal"
+  },
+
+  // ===== LEVA ANTERIOR (22/12/2026) — 6 DESIGN SYSTEMS DO VÍDEO =====
   {
     num: "28",
-    isNew: true,
+    isNew: false,
     addedAt: "22/12/2026",
     source: "Apple / Safe area",
     title: "Apple Safe Area Glass Dock & Radial Dot-Matrix Spotlight",
@@ -853,7 +950,7 @@ const EFFECTS = [
   },
   {
     num: "29",
-    isNew: true,
+    isNew: false,
     addedAt: "22/12/2026",
     source: "Google / Adaptive layout",
     title: "Google Adaptive Layout Container-Query Player",
@@ -865,7 +962,7 @@ const EFFECTS = [
   },
   {
     num: "30",
-    isNew: true,
+    isNew: false,
     addedAt: "22/12/2026",
     source: "Microsoft / 4 px grid",
     title: "Microsoft 4px Spatial Grid & Translucent Glow Tiles",
@@ -877,7 +974,7 @@ const EFFECTS = [
   },
   {
     num: "31",
-    isNew: true,
+    isNew: false,
     addedAt: "22/12/2026",
     source: "IBM / Spacing scale",
     title: "IBM Carbon Spacing Scale LED Equalizer",
@@ -889,7 +986,7 @@ const EFFECTS = [
   },
   {
     num: "32",
-    isNew: true,
+    isNew: false,
     addedAt: "22/12/2026",
     source: "Atlassian / Space tokens",
     title: "Atlassian Space Tokens Density Stack & Pill Toggle",
@@ -901,7 +998,7 @@ const EFFECTS = [
   },
   {
     num: "33",
-    isNew: true,
+    isNew: false,
     addedAt: "22/12/2026",
     source: "Ant Design / 24 columns",
     title: "Ant Design 24-Column Fluid Bento Cards",
@@ -1034,6 +1131,83 @@ async function copyPrompt(btn, slug) {
 
 function initAllDemos() {
   clearRafs();
+
+  // 0. Biometric Heartbeat Hold-to-Unseal Card
+  const s7 = document.getElementById("demo-unseal");
+  if (s7) {
+    const circ = 175.9;
+    s7.insertAdjacentHTML("beforeend", `
+      <div class="d7-card" id="d7-card">
+        <div class="d7-reveal">
+          <div>
+            <div style="font-size:10px;letter-spacing:.13em;color:#e6c28b;font-weight:700">LACRE ROMPIDO ✦</div>
+            <div style="font-size:15px;font-weight:700;color:#fff8f4;margin-top:4px">Vale Sem Regras</div>
+            <div style="font-size:11.5px;color:#c9c1ba;margin-top:3px">Revelado por íris radial a partir da coordenada do seu toque.</div>
+          </div>
+          <button type="button" class="d7-reset" id="d7-reset">Selar novamente</button>
+        </div>
+        <div class="d7-veil">
+          <div class="d7-ring-box">
+            <span class="d7-pulse"></span>
+            <span class="d7-pulse p2"></span>
+            <svg width="64" height="64" viewBox="0 0 64 64" style="transform:rotate(-90deg)" fill="none">
+              <circle cx="32" cy="32" r="28" stroke="rgba(255,255,255,0.12)" stroke-width="3" />
+              <circle id="d7-prog" cx="32" cy="32" r="28" stroke="#ff2a33" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${circ}" />
+            </svg>
+            <span style="position:absolute;font-size:15px">🔒</span>
+          </div>
+          <div class="d7-lbl" id="d7-lbl">Segure por 1.2s para abrir</div>
+        </div>
+      </div>
+    `);
+    const card = s7.querySelector("#d7-card");
+    const prog = s7.querySelector("#d7-prog");
+    const lbl = s7.querySelector("#d7-lbl");
+    const reset = s7.querySelector("#d7-reset");
+    let holding = false, unsealed = false, start = 0, raf = 0;
+
+    card.addEventListener("pointerdown", (e) => {
+      if (unsealed) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--ux", (((e.clientX - r.left) / r.width) * 100).toFixed(1) + "%");
+      card.style.setProperty("--uy", (((e.clientY - r.top) / r.height) * 100).toFixed(1) + "%");
+      holding = true;
+      start = performance.now();
+      card.classList.add("holding");
+      const step = (now) => {
+        if (!holding) return;
+        const t = Math.min(1, (now - start) / 1150);
+        prog.style.strokeDashoffset = String(circ * (1 - t));
+        if (t >= 1) {
+          holding = false;
+          unsealed = true;
+          card.classList.remove("holding");
+          card.classList.add("unsealed");
+          return;
+        }
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    });
+    const cancel = (msg) => {
+      if (!holding || unsealed) return;
+      holding = false;
+      cancelAnimationFrame(raf);
+      card.classList.remove("holding");
+      prog.style.strokeDashoffset = String(circ);
+      if (msg) lbl.textContent = "Soltou cedo... segure até completar!";
+    };
+    card.addEventListener("pointerup", () => cancel(true));
+    card.addEventListener("pointerleave", () => cancel(false));
+    reset.addEventListener("pointerdown", (e) => e.stopPropagation());
+    reset.addEventListener("click", (e) => {
+      e.stopPropagation();
+      unsealed = false;
+      prog.style.strokeDashoffset = String(circ);
+      lbl.textContent = "Segure por 1.2s para abrir";
+      card.classList.remove("unsealed");
+    });
+  }
 
   // 1. Apple Safe Area
   const s1 = document.getElementById("demo-apple");
